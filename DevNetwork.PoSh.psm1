@@ -1,6 +1,6 @@
 # credit: https://github.com/0xBEN/PSProxmox/blob/master/PSProxmox.psm1
 
-if($IsLinux) {$env:USERPROFILE = $env:HOME}
+if ($IsLinux) { $env:USERPROFILE = $env:HOME }
 $directorySeparator = [System.IO.Path]::DirectorySeparatorChar
 $moduleName = $PSScriptRoot.Split($directorySeparator)[-1]
 $acmeName = $PSScriptRoot.Split($directorySeparator)[-2]
@@ -11,6 +11,7 @@ if (!(test-path "$compilationPath/compiled.json")) {
     $privateFunctions = Get-ChildItem -Path "$PSScriptRoot/src/Private" -Recurse -Filter "*.ps1" | Select-Object -ExpandProperty FullName
     $classes = Get-ChildItem -Path "$PSScriptRoot/src/Classes" -Recurse -Filter "*.ps1"  | Select-Object -ExpandProperty FullName
     $completers = Get-ChildItem -Path "$PSScriptRoot/src/Completers" -Recurse -Filter "*.ps1" | Select-Object -ExpandProperty FullName
+    $variables = Get-ChildItem -Path "$PSScriptRoot/src/Variables" -Recurse -Filter "*.ps1" | Select-Object -ExpandProperty FullName
 
     New-Item $compilationPath -ItemType Directory
 
@@ -19,6 +20,7 @@ if (!(test-path "$compilationPath/compiled.json")) {
         private    = $privateFunctions
         classes    = $classes
         completers = $completers
+        variables  = $variables
     }
 
     $moduleData | ConvertTo-Json | Out-File $compilationPath/compiled.json -Encoding ascii
@@ -30,6 +32,7 @@ $publicFunctions = $moduleData.public
 $privateFunctions = $moduleData.private
 $classes = $moduleData.classes
 $completers = $moduleData.completers
+$variables = $moduleData.variables
 
 $publicFunctions | ForEach-Object { 
     if (![string]::IsNullOrEmpty($_)) { 
@@ -56,5 +59,14 @@ $completers | ForEach-Object {
 }
 
 $publicFunctions | ForEach-Object {
-    Export-ModuleMember -Function $($(Split-Path $_ -Leaf).Replace('.ps1', '')) -ErrorAction Stop
+    if (![string]::IsNullOrEmpty($_)) {
+        Export-ModuleMember -Function $($(Split-Path $_ -Leaf).Replace('.ps1', '')) -ErrorAction Stop
+    }
+}
+
+$variables | ForEach-Object {
+    if (![string]::IsNullOrEmpty($_)) {
+        . $_
+        Export-ModuleMember -Variable $($(Split-Path $_ -Leaf).Replace('.ps1', '')) -ErrorAction Stop
+    }
 }

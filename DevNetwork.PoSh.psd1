@@ -73,6 +73,7 @@ FunctionsToExport = @(
     "Get-DevNetwork",
     "Get-DevNetworkHostInterfaceAddress",
     "New-DevNetwork",
+    "New-DevNetworkBuilder",
     "New-DevNetworkHost",
     "New-DevNetworkHostInterface",
     "New-DevNetworkLinkConfig"
