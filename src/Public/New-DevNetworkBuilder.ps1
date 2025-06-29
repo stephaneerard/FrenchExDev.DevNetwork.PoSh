@@ -14,6 +14,7 @@ function New-DevNetworkBuilder {
         $DevNetworkHostConfig = @{
             SshPrivateKey = if ($null -ne $actualNetworkHostConfig.ssh) { $actualNetworkHostConfig.ssh."private-key" }
             SshPublicKey  = if ($null -ne $actualNetworkHostConfig.ssh) { $actualNetworkHostConfig.ssh."public-key" }
+            Labels        = "$($NetworkHostsConfig."$actualNetworkHostName".labels)"
             Interfaces    = {
                 $ifaces = [pscustomobject] @{}
 

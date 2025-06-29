@@ -3,6 +3,7 @@ function New-DevNetworkHost {
     param(
         [string] $SshPrivateKey,
         [string] $SshPublicKey,
+        [string[]] $Labels,
         [scriptblock] $Interfaces,
         [scriptblock] $Features
     )
@@ -23,6 +24,10 @@ function New-DevNetworkHost {
 
     if ($null -ne $Features) {
         $hostObject.features = Invoke-Command $Features
+    }
+
+    if($null -ne $Labels) {
+        $hostObject.labels = $Labels
     }
 
     $hostObject
