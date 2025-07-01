@@ -32,11 +32,3 @@ function New-DevNetworkHost {
 
     $hostObject
 }
-
-function New-DevNetworkMap {
-    [CmdletBinding()]
-    param(
-        [object] $simplifiedNetworkHostsConfig
-    )
-
-}
