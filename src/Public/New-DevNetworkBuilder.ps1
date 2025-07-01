@@ -5,7 +5,7 @@ function New-DevNetworkBuilder {
         [object] $NetworkLinksConfig
     )
 
-    $producedNetworkHostsConfig = [pscustomobject] @{}
+    $producedNetworkHostsConfig = @{}
 
     foreach ($networkHostConfig in $NetworkHostsConfig.GetEnumerator()) {
         $actualNetworkHostName = $networkHostConfig.Key
@@ -14,9 +14,9 @@ function New-DevNetworkBuilder {
         $DevNetworkHostConfig = @{
             SshPrivateKey = if ($null -ne $actualNetworkHostConfig.ssh) { $actualNetworkHostConfig.ssh."private-key" }
             SshPublicKey  = if ($null -ne $actualNetworkHostConfig.ssh) { $actualNetworkHostConfig.ssh."public-key" }
-            Labels        = "$($NetworkHostsConfig."$actualNetworkHostName".labels)"
+            Labels        = $actualNetworkHostConfig.labels
             Interfaces    = {
-                $ifaces = [pscustomobject] @{}
+                $ifaces = @{}
 
                 foreach ($actualNetworkHostConfigInterface in $actualNetworkHostConfig.interfaces.GetEnumerator()) {
                     $nicName = $actualNetworkHostConfigInterface.Key
@@ -27,7 +27,7 @@ function New-DevNetworkBuilder {
                         NetworkLinksConfig = $networkLinksConfig
                     }
 
-                    $ifaces | Add-Member -MemberType NoteProperty -Name "$($nicName)" -Value $(New-DevNetworkHostInterface @nicConfig)
+                    $ifaces."$nicName" = New-DevNetworkHostInterface @nicConfig
                 }
 
                 $ifaces
@@ -35,7 +35,7 @@ function New-DevNetworkBuilder {
             Features      = { $actualNetworkHostConfig.features }.GetNewClosure()
         }
 
-        $producedNetworkHostsConfig | Add-Member -MemberType NoteProperty -Name $actualNetworkHostName -Value $(New-DevNetworkHost @DevNetworkHostConfig)
+        $producedNetworkHostsConfig."$actualNetworkHostName" = New-DevNetworkHost @DevNetworkHostConfig
     }
 
     $producedNetworkHostsConfig
